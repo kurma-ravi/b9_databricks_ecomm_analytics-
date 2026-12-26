@@ -13,6 +13,7 @@ variables:
     description: The catalog to use
   schema:
     description: The schema to use
+    default: default #THIS MAKES THE SCHEMA VARIABLE OPTIONAL ELSE MANDATORY
 
 targets:
   dev:
