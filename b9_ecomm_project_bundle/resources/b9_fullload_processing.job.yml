@@ -2,6 +2,10 @@ resources:
   jobs:
     b9_fullload_processing:
       name: B9_FullLoad_Processing
+      #Below parameter will pick the value of catalog from databricks.yml file based on the environment
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
       tasks:
         - task_key: brz_dim_processing
           disabled: false
