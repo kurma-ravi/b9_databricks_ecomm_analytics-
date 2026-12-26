@@ -1,0 +1,48 @@
+resources:
+  jobs:
+    b9_incload_pipeline:
+      name: B9_IncLoad_Pipeline
+      #Below parameter will pick the value of catalog from databricks.yml file based on the environment
+      parameters:
+        - name: catalog
+          default: ${var.catalog}      
+      tasks:
+        - task_key: inc_brz_fact_processing
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/b9_incload_pipeline/1_inc_fact_bronze.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: inc_silv_fact_processing
+          depends_on:
+            - task_key: inc_brz_fact_processing
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/b9_incload_pipeline/2_inc_fact_silver.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: inc_gold_fact_processing
+          depends_on:
+            - task_key: inc_silv_fact_processing
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/b9_incload_pipeline/3_inc_fact_gold.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      max_concurrent_runs: 1
+      parent_path: /Workspace/Users/krs.shankar@gmail.com
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}
